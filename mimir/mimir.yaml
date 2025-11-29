@@ -1,0 +1,57 @@
+target: all
+
+multitenancy_enabled: false
+
+server:
+  http_listen_port: 8080
+  grpc_listen_port: 9095
+  log_level: info
+
+common:
+  storage:
+    backend: filesystem
+    filesystem:
+      dir: /var/mimir/data
+
+blocks_storage:
+  backend: filesystem
+  filesystem:
+    dir: /var/mimir/blocks
+  tsdb:
+    dir: /var/mimir/tsdb
+    retention_period: 168h
+
+compactor:
+  data_dir: /var/mimir/compactor
+  compaction_interval: 10m
+  deletion_delay: 2h
+  max_closing_blocks_concurrency: 2
+  max_opening_blocks_concurrency: 4
+  symbols_flushers_concurrency: 4
+
+ingester:
+  ring:
+    replication_factor: 1
+
+distributor:
+  pool:
+    health_check_ingesters: true
+
+querier:
+  max_concurrent: 16
+
+
+limits:
+  ingestion_rate: 500000
+  ingestion_burst_size: 1000000
+  max_global_series_per_user: 0
+  max_global_series_per_metric: 0
+
+ruler:
+  enable_api: true
+  rule_path: /var/mimir/rules
+
+alertmanager:
+  data_dir: /var/mimir/alertmanager
+  enable_api: true
+  external_url: http://localhost:8081/alertmanager
