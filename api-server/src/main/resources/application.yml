@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: api-server
+
+# Actuator endpoints for health checks and observability
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+
+  # Metrics configuration (Micrometer 2.0)
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+  # Tracing configuration (Spring Boot 4.0)
+  # Spring Boot 4.0은 자동으로 OpenTelemetry를 통합합니다
+  # spring-boot-starter-opentelemetry가 있으면 자동 활성화됩니다
+
+# OpenTelemetry SDK 환경변수로 제어 (표준 방식)
+# OTEL_SERVICE_NAME: api-server
+# OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+# OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+# OTEL_TRACES_EXPORTER: otlp
+# OTEL_METRICS_EXPORTER: otlp
+# OTEL_LOGS_EXPORTER: otlp
+# OTEL_RESOURCE_ATTRIBUTES: service.namespace=observability-demo,service.version=1.0.0
+
+# Logging configuration
+logging:
+  level:
+    root: INFO
+    com.donguri.apiserver: DEBUG
+    io.opentelemetry: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %5p [${spring.application.name:},%X{trace_id},%X{span_id}] - %logger{36} - %msg%n"
+
+# Server configuration
+server:
+  port: 8080
+  compression:
+    enabled: true
